@@ -27,9 +27,6 @@ const formatLocation = data => [data.city, data.region]
   .concat(countryName(data))
   .filter((part, index, parts) => part && parts.indexOf(part) === index).join(', ');
 
-const formatRegion = data => [data.city, data.region]
-  .filter((part, index, parts) => part && parts.indexOf(part) === index).join(', ');
-
 const formatAsn = asn => asn ? 'AS' + String(asn).replace(/^AS/i, '') : '';
 const lookupPath = ip => '/ip-lookup/?query=' + encodeURIComponent(ip);
 
@@ -136,12 +133,42 @@ function createIcon(type) {
     add('path', { d: 'M10 3.2 17.2 16H2.8L10 3.2Z' });
     add('path', { d: 'M10 8.2v3.6' });
     add('circle', { cx: 10, cy: 14, r: 0.6, fill: 'currentColor' });
+  } else if (type === 'server') {
+    add('rect', { x: 3, y: 3.5, width: 14, height: 5.5, rx: 1.3 });
+    add('rect', { x: 3, y: 11, width: 14, height: 5.5, rx: 1.3 });
+    add('path', { d: 'M6.3 6.25h.01M6.3 13.75h.01' });
   } else if (type === 'loading') {
     add('circle', { cx: 10, cy: 10, r: 7.5 });
     add('path', { d: 'M10 6.2V10l2.5 1.5' });
   } else {
     add('circle', { cx: 10, cy: 10, r: 7.5 });
     add('path', { d: 'M7 10h6' });
+  }
+  return svg;
+}
+
+const rowIcons = {
+  isp: [['circle', { cx: 10, cy: 8, r: 1.3 }], ['path', { d: 'M10 9.5V17M7 17h6M6.5 11.5a5 5 0 0 1 0-7M13.5 11.5a5 5 0 0 0 0-7' }]],
+  asn: [['circle', { cx: 10, cy: 5, r: 2 }], ['circle', { cx: 5.5, cy: 15, r: 2 }], ['circle', { cx: 14.5, cy: 15, r: 2 }], ['path', { d: 'M10 7v3.5M5.5 13v-2.5h9V13' }]],
+  postal: [['rect', { x: 3, y: 5, width: 14, height: 10, rx: 1.5 }], ['path', { d: 'm3.5 6 6.5 5 6.5-5' }]],
+  pin: [['path', { d: 'M10 17.5s5.5-4.8 5.5-9a5.5 5.5 0 0 0-11 0c0 4.2 5.5 9 5.5 9Z' }], ['circle', { cx: 10, cy: 8.5, r: 1.8 }]],
+  clock: [['circle', { cx: 10, cy: 10, r: 7.2 }], ['path', { d: 'M10 6v4l2.7 1.6' }]],
+  cloud: [['path', { d: 'M6 15h8.5a3 3 0 0 0 .4-6 4.8 4.8 0 0 0-9.2-.8A3.5 3.5 0 0 0 6 15Z' }]],
+  browser: [['rect', { x: 3, y: 4, width: 14, height: 12, rx: 1.5 }], ['path', { d: 'M3 8h14' }]],
+  system: [['rect', { x: 3, y: 4, width: 14, height: 9, rx: 1.5 }], ['path', { d: 'M10 13v3.5M7 16.5h6' }]],
+  language: [['path', { d: 'M4 4.5h12v8.5H9.5L6 16v-3H4Z' }]]
+};
+
+function createRowIcon(name) {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  for (const [key, setting] of Object.entries({
+    class: 'icon', viewBox: '0 0 20 20', width: 18, height: 18, fill: 'none', stroke: 'currentColor',
+    'stroke-width': 1.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true'
+  })) svg.setAttribute(key, String(setting));
+  for (const [tag, attributes] of rowIcons[name]) {
+    const shape = document.createElementNS(SVG_NS, tag);
+    for (const [key, setting] of Object.entries(attributes)) shape.setAttribute(key, String(setting));
+    svg.append(shape);
   }
   return svg;
 }
@@ -194,11 +221,12 @@ function fillKvList(target, pairs) {
   const container = byId(target);
   if (!container) return;
   container.replaceChildren();
-  for (const [label, data, isMono] of pairs) {
+  for (const [label, data, isMono, icon] of pairs) {
     const row = document.createElement('div');
     const term = document.createElement('dt');
     const answer = document.createElement('dd');
     term.textContent = label;
+    if (icon) term.prepend(createRowIcon(icon));
     if (data instanceof Node) {
       answer.append(data);
     } else if (isMono && data) {
@@ -240,6 +268,7 @@ function renderSignalRows(items) {
 
 function renderSignalsLoading() {
   renderSignalRows(signalFields.map(([label]) => [label, 'Đang kiểm tra…', 'loading']));
+  renderAssessment({ level: 'loading', title: 'Đang đánh giá…', reason: 'Đang hỏi các nguồn dữ liệu về IP này.' });
   const note = byId('signal-note');
   if (note) note.textContent = 'Đang kiểm tra tín hiệu từ các nguồn…';
   const rep = byId('reputation');
@@ -251,6 +280,7 @@ function renderSignalsLoading() {
 
 function renderSignalsEmpty(message) {
   renderSignalRows(signalFields.map(([label]) => [label, 'Chưa có dữ liệu', 'unknown']));
+  renderAssessment({ level: 'unknown', title: 'Chưa đánh giá được', reason: message });
   const note = byId('signal-note');
   if (note) note.textContent = message;
   const rep = byId('reputation');
@@ -266,8 +296,10 @@ function computeSignals(sources) {
     if (!available.length) return [label, 'Chưa có dữ liệu', 'unknown'];
     const detected = available.filter(source => source[field] === true).length;
     if (detected === 0) return [label, 'Không phát hiện', 'false'];
-    if (detected === available.length) return [label, 'Phát hiện', 'true'];
-    return [label, detected + '/' + available.length + ' nguồn phát hiện', 'mixed'];
+    const text = detected === available.length ? 'Phát hiện' : detected + '/' + available.length + ' nguồn phát hiện';
+    // IP máy chủ là đặc điểm của mạng, không phải dấu hiệu rủi ro.
+    if (field === 'hosting' && detected > available.length / 2) return [label, text, 'server'];
+    return [label, text, detected === available.length ? 'true' : 'mixed'];
   });
 }
 
@@ -282,7 +314,7 @@ function renderReputation(sources) {
       scores.push({ label: 'AbuseIPDB', score: source.abuseScore, note });
     }
     if (Number.isFinite(source.fraudScore)) {
-      scores.push({ label: 'Rủi ro IP (Scamalytics)', score: source.fraudScore, note: '' });
+      scores.push({ label: 'Scamalytics', score: source.fraudScore, note: 'Điểm rủi ro gian lận' });
     }
   }
   if (!scores.length) {
@@ -328,6 +360,7 @@ function renderReputation(sources) {
 
 function renderSignals(sources) {
   renderSignalRows(computeSignals(sources));
+  renderAssessment(assessIp(sources));
   const names = sources
     .filter(source => signalFields.some(([, field]) => typeof source[field] === 'boolean'))
     .map(source => source.name);
@@ -338,6 +371,90 @@ function renderSignals(sources) {
       : 'Các nguồn hiện chưa trả dữ liệu phân loại.';
   }
   renderReputation(sources);
+}
+
+const joinReasons = parts => parts.length > 1 ? parts.slice(0, -1).join(', ') + ' và ' + parts.at(-1) : parts[0];
+
+// Quy tắc này được mô tả cho người dùng ở mục "Cách đánh giá" trên trang chủ.
+// Hãy sửa cả hai nơi khi thay đổi ngưỡng. Thanh điểm cũng dùng hai mốc 25 và 75.
+function assessIp(sources) {
+  const reasons = [];
+  let level = 'clean';
+  const raise = next => { if (level !== 'high') level = next; };
+
+  const scores = sources.flatMap(source => [['AbuseIPDB', source.abuseScore], ['Scamalytics', source.fraudScore]])
+    .filter(([, score]) => Number.isFinite(score));
+  for (const [name, score] of scores) {
+    if (score <= 25) continue;
+    raise(score > 75 ? 'high' : 'attention');
+    reasons.push('điểm ' + name + ' ' + Math.round(score) + '/100');
+  }
+
+  const clear = [];
+  let serverReason = '';
+  const evidence = new Set(scores.map(([name]) => name));
+  for (const [label, field] of signalFields) {
+    const available = sources.filter(source => typeof source[field] === 'boolean');
+    for (const source of available) evidence.add(source.name);
+    if (!available.length) continue;
+    const name = field === 'hosting' ? 'trung tâm dữ liệu' : label;
+    const detected = available.filter(source => source[field]).length;
+    if (!detected) {
+      clear.push(name);
+      continue;
+    }
+    const majority = detected > available.length / 2;
+    const reason = (detected < available.length ? detected + '/' + available.length
+      : detected === 1 ? '1' : 'cả ' + detected) + ' nguồn phát hiện ' + name;
+    if (field === 'hosting' && majority) {
+      serverReason = reason;
+      continue;
+    }
+    raise(field === 'tor' && majority ? 'high' : 'attention');
+    reasons.push(reason);
+  }
+
+  if (reasons.length) {
+    if (serverReason) reasons.push(serverReason);
+    const text = joinReasons(reasons);
+    return {
+      level,
+      title: level === 'high' ? 'Rủi ro cao' : 'Cần chú ý',
+      reason: text[0].toUpperCase() + text.slice(1) + '.'
+    };
+  }
+  const clearText = clear.length ? 'Không nguồn nào phát hiện ' + joinReasons(clear).replace(' và ', ' hay ')
+    + (scores.length ? ', điểm rủi ro ở mức thấp.' : '.') : '';
+  if (serverReason) {
+    return {
+      level: 'server',
+      title: 'IP máy chủ',
+      reason: ['IP thuộc trung tâm dữ liệu, thường gặp ở VPS và máy chủ.', clearText].filter(Boolean).join(' ')
+    };
+  }
+  // Một nguồn duy nhất báo "không" thì chưa đủ để gọi là sạch.
+  if (clear.length < 2 || evidence.size < 2) {
+    return { level: 'unknown', title: 'Chưa đủ dữ liệu', reason: 'Các nguồn chưa trả đủ dữ liệu để kết luận về IP này.' };
+  }
+  return {
+    level,
+    title: 'Sạch',
+    reason: clearText
+  };
+}
+
+function renderAssessment({ level, title, reason }) {
+  const container = byId('assessment');
+  if (!container) return;
+  container.dataset.level = level;
+  const verdict = document.createElement('p');
+  verdict.className = 'verdict';
+  const icon = { clean: 'agree', server: 'server', attention: 'warn', high: 'warn', loading: 'loading' }[level] || 'unknown';
+  verdict.append(createIcon(icon), title);
+  const detail = document.createElement('p');
+  detail.className = 'verdict-reason';
+  detail.textContent = reason;
+  container.replaceChildren(verdict, detail);
 }
 
 function setupCopyButton(buttonId, statusId, getText) {
@@ -423,7 +540,7 @@ function setupWebRtc(getBaseIp) {
     }
     button.disabled = true;
     status.dataset.tone = 'loading';
-    status.textContent = 'Đang thu thập địa chỉ từ máy chủ STUN…';
+    status.textContent = 'Đang kiểm tra…';
     let peer;
     let timer;
     try {
@@ -449,16 +566,16 @@ function setupWebRtc(getBaseIp) {
       const differing = comparable.some(ip => canonical(ip) !== canonical(baseIp));
       if (!publicIps.size) {
         status.dataset.tone = 'neutral';
-        status.textContent = 'Không thu được IP công khai từ STUN. Kết quả này chưa đủ để xác định rò rỉ.';
+        status.textContent = 'Không thu được IP công khai, chưa đủ để kết luận.';
       } else if (differing) {
         status.dataset.tone = 'warn';
-        status.textContent = 'STUN phát hiện IP khác với kết nối web: ' + [...publicIps].join(', ');
+        status.textContent = 'Khác với IP ở trên: ' + [...publicIps].join(', ');
       } else if (comparable.length) {
         status.dataset.tone = 'ok';
-        status.textContent = 'IP cùng phiên bản khớp với kết nối web: ' + [...publicIps].join(', ');
+        status.textContent = 'Trùng với IP ở trên';
       } else {
         status.dataset.tone = 'neutral';
-        status.textContent = 'Địa chỉ STUN (khác phiên bản IP kết nối web): ' + [...publicIps].join(', ');
+        status.textContent = 'Thấy IP khác phiên bản: ' + [...publicIps].join(', ');
       }
     } catch {
       status.dataset.tone = 'error';
@@ -495,32 +612,29 @@ function renderBrowserInfo() {
   ].find(([, pattern]) => pattern.test(agent))?.[0];
 
   fillKvList('browser', [
-    ['Trình duyệt', browserLabel],
-    ['Hệ điều hành', platform],
-    ['Ngôn ngữ', navigator.language],
-    ['Múi giờ', timezone]
+    ['Trình duyệt', browserLabel, false, 'browser'],
+    ['Hệ điều hành', platform, false, 'system'],
+    ['Ngôn ngữ', navigator.language, false, 'language'],
+    ['Múi giờ', timezone, false, 'clock']
   ]);
 }
 
-function renderNetworkLoading() {
-  fillKvList('network', [
-    ['Quốc gia', 'Đang tải…'],
-    ['Khu vực', 'Đang tải…'],
-    ['ISP', 'Đang tải…'],
-    ['ASN', 'Đang tải…'],
-    ['Múi giờ theo IP', 'Đang tải…'],
-    ['Điểm kết nối Cloudflare', 'Đang tải…']
-  ]);
+function formatCoordinates({ latitude, longitude }) {
+  if (!latitude || !longitude) return '';
+  const pair = [Number(latitude), Number(longitude)];
+  return pair.every(Number.isFinite) ? pair.map(part => part.toFixed(4)).join(', ') : '';
 }
 
-function renderNetworkInfo(data) {
+// Vị trí đã hiện ngay dưới địa chỉ IP nên không lặp lại ở đây.
+function renderNetworkInfo(data, pending) {
+  const show = input => pending ? 'Đang tải…' : input;
   fillKvList('network', [
-    ['Quốc gia', placeLabel(data, countryName(data))],
-    ['Khu vực', formatRegion(data)],
-    ['ISP', data.organization],
-    ['ASN', formatAsn(data.asn), true],
-    ['Múi giờ theo IP', data.timezone],
-    ['Điểm kết nối Cloudflare', data.colo, true]
+    ['ISP', show(data.organization), false, 'isp'],
+    ['ASN', show(formatAsn(data.asn)), !pending, 'asn'],
+    ['Mã bưu chính', show(data.postal), false, 'postal'],
+    ['Tọa độ', show(formatCoordinates(data)), !pending, 'pin'],
+    ['Múi giờ theo IP', show(data.timezone), false, 'clock'],
+    ['Điểm Cloudflare', show(data.colo), !pending, 'cloud']
   ]);
 }
 
@@ -546,6 +660,7 @@ async function home() {
     ipEl.textContent = 'Đang xác định…';
     ipEl.dataset.loading = 'true';
     delete ipEl.dataset.ipVersion;
+    delete ipEl.dataset.error;
     versionEl.hidden = true;
     copyBtn.disabled = true;
     locationEl.textContent = 'Đang đọc thông tin kết nối…';
@@ -553,7 +668,7 @@ async function home() {
     ispEl.hidden = false;
     errorActions.hidden = true;
     retryBtn.disabled = true;
-    renderNetworkLoading();
+    renderNetworkInfo({}, true);
     renderSignalsLoading();
 
     let connection;
@@ -562,6 +677,7 @@ async function home() {
     } catch (error) {
       delete ipEl.dataset.loading;
       ipEl.textContent = 'Không xác định được IP';
+      ipEl.dataset.error = 'true';
       locationEl.textContent = error.message || 'Chưa đọc được IP công khai. Vui lòng thử lại.';
       ispEl.textContent = '';
       ispEl.hidden = true;

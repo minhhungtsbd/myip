@@ -127,7 +127,9 @@ if (button && status && results && rows) {
       }
       render(report);
       status.dataset.tone = report.split ? 'warn' : 'neutral';
-      status.textContent = 'Đã quan sát ' + report.lookups + '/' + names.length + ' truy vấn thử.'
+      const providers = [...new Set(report.resolvers.map(resolver => resolver.org || resolver.hostname).filter(Boolean))];
+      const observed = 'Đã quan sát ' + report.lookups + '/' + names.length + ' truy vấn thử.';
+      status.textContent = (providers.length ? providers.slice(0, 3).join(', ') + (providers.length > 3 ? '…' : '') + '. ' : '') + observed
         + (report.split ? ' Phát hiện nhiều đường phân giải DNS, hãy đối chiếu các nhà cung cấp bên dưới.' : '');
     } catch (error) {
       status.dataset.tone = 'error';
