@@ -3,31 +3,83 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102e24">
   <meta name="description" content="Xem các máy chủ DNS thực sự xử lý truy vấn từ trình duyệt của bạn.">
   <title>DNS Leak Test | Cloudmini MyIP</title>
   <link rel="canonical" href="https://myip.cloudmini.net/dns-leak/">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Cloudmini MyIP">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:title" content="DNS Leak Test | Cloudmini MyIP">
+  <meta property="og:description" content="Xem các máy chủ DNS thực sự xử lý truy vấn từ trình duyệt của bạn.">
+  <meta property="og:url" content="https://myip.cloudmini.net/dns-leak/">
+  <meta property="og:image" content="https://myip.cloudmini.net/myip-share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Cloudmini MyIP">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/style.css">
   <script type="module" src="/dns-leak/dns.js"></script>
 </head>
-<body>
-<header class="site-bar"><div class="wrap nav">
-  <a class="brand" href="/" aria-label="Cloudmini MyIP"><img class="brand-mark" src="/favicon.svg" alt="" width="36" height="36"><span class="brand-wordmark">MyIP <span class="brand-product">Cloudmini</span></span></a>
-  <nav aria-label="Điều hướng"><a href="/">IP của tôi</a><a href="/ip-lookup/">Tra cứu IP</a></nav>
-</div></header>
-<main class="wrap">
-  <div class="intro"><h1>DNS Leak Test</h1><p>Xem các máy chủ DNS thực sự xử lý truy vấn từ trình duyệt của bạn.</p></div>
-  <section class="panel">
-    <p>Phép đo gửi các truy vấn thử tới <a href="https://dnsleak.dev/">dnsleak.dev</a> để ghi nhận resolver. Hãy đối chiếu kết quả với nhà cung cấp DNS hoặc VPN bạn đã chọn.</p>
-    <button id="run-dns" class="primary" type="button">Chạy kiểm tra DNS</button>
-    <p id="dns-status" class="status" role="status"></p>
-    <div id="dns-results" hidden>
-      <div class="table-shell" role="region" tabindex="0" aria-label="Máy chủ DNS phát hiện được">
-        <table><thead><tr><th scope="col">IP resolver</th><th scope="col">Nhà cung cấp</th><th scope="col">Vị trí ước tính</th></tr></thead><tbody id="dns-rows"></tbody></table>
-      </div>
-      <p class="footnote">Một nhà cung cấp có thể dùng nhiều IP resolver. Kết quả phản ánh trình duyệt trong lần đo này.</p>
+<body data-page="dns">
+  <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
+  <header class="site-header">
+    <div class="wrap nav-bar">
+      <a class="brand" href="/" aria-label="Cloudmini MyIP">
+        <img class="brand-mark" src="/favicon.svg" alt="" width="32" height="32">
+        <span class="brand-name">MyIP <span class="brand-org">Cloudmini</span></span>
+      </a>
+      <nav class="site-nav" aria-label="Điều hướng chính">
+        <a href="/">IP của tôi</a>
+        <a href="/ip-lookup/">Tra cứu IP</a>
+      </nav>
     </div>
-  </section>
-</main>
+  </header>
+
+  <main id="main-content">
+    <section class="hero-band" aria-labelledby="dns-page-title">
+      <div class="wrap hero-inner">
+        <h1 id="dns-page-title" class="hero-title">DNS Leak Test</h1>
+        <p class="hero-lead">Xem các máy chủ DNS thực sự xử lý truy vấn từ trình duyệt của bạn.</p>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <section class="page-section" aria-labelledby="dns-title">
+        <article class="tool-card">
+          <div class="tool-head">
+            <h2 id="dns-title">Kiểm tra máy chủ DNS đang dùng</h2>
+            <button id="run-dns" class="btn-primary" type="button">Chạy kiểm tra DNS</button>
+          </div>
+          <p class="tool-desc">Phép đo gửi các truy vấn thử tới <a href="https://dnsleak.dev/" rel="noopener noreferrer">dnsleak.dev</a> để ghi nhận resolver. Hãy đối chiếu kết quả với nhà cung cấp DNS hoặc VPN bạn đã chọn.</p>
+          <p id="dns-status" class="status" role="status"></p>
+          <div id="dns-results" hidden>
+            <div class="table-shell" role="region" tabindex="0" aria-label="Máy chủ DNS phát hiện được">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">IP resolver</th>
+                    <th scope="col">Nhà cung cấp</th>
+                    <th scope="col">Vị trí ước tính</th>
+                  </tr>
+                </thead>
+                <tbody id="dns-rows"></tbody>
+              </table>
+            </div>
+            <p class="footnote">Một nhà cung cấp có thể dùng nhiều IP resolver. Kết quả phản ánh trình duyệt trong lần đo này.</p>
+          </div>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>Cloudmini MyIP · Dữ liệu IP từ <a href="https://www.ip2location.io/" rel="noopener noreferrer">IP2Location.io</a> và <a href="https://ipinfo.io/" rel="noopener noreferrer">IPinfo</a></span>
+      <span>Tiện ích miễn phí từ <a href="https://cloudmini.net/" rel="noopener noreferrer">Cloudmini</a> · <a href="https://cloudmini.net/price/" rel="noopener noreferrer">VPS</a> · <a href="https://cloudmini.net/proxy/" rel="noopener noreferrer">Proxy</a></span>
+    </div>
+  </footer>
 </body>
 </html>

@@ -3,15 +3,48 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102e24">
+  <meta name="robots" content="noindex">
   <title>Không tìm thấy trang | Cloudmini MyIP</title>
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
   <link rel="stylesheet" href="/style.css">
 </head>
-<body>
-  <main class="wrap">
-    <div class="intro">
-      <h1>Không tìm thấy trang</h1>
-      <p><a href="/">Về trang chủ MyIP</a></p>
+<body data-page="not-found">
+  <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
+  <header class="site-header">
+    <div class="wrap nav-bar">
+      <a class="brand" href="/" aria-label="Cloudmini MyIP">
+        <img class="brand-mark" src="/favicon.svg" alt="" width="32" height="32">
+        <span class="brand-name">MyIP <span class="brand-org">Cloudmini</span></span>
+      </a>
+      <nav class="site-nav" aria-label="Điều hướng chính">
+        <a href="/">IP của tôi</a>
+        <a href="/ip-lookup/">Tra cứu IP</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="hero-band" aria-labelledby="not-found-title">
+      <div class="wrap hero-inner">
+        <h1 id="not-found-title" class="hero-title">Không tìm thấy trang</h1>
+        <p class="hero-lead">Đường dẫn bạn truy cập không tồn tại hoặc đã thay đổi.</p>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <section class="page-section not-found-actions" aria-label="Lối đi gợi ý">
+        <a class="btn-primary" href="/">Xem IP của tôi</a>
+        <a class="btn-secondary" href="/ip-lookup/">Tra cứu IP</a>
+      </section>
     </div>
   </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>Cloudmini MyIP · Dữ liệu IP từ <a href="https://www.ip2location.io/" rel="noopener noreferrer">IP2Location.io</a> và <a href="https://ipinfo.io/" rel="noopener noreferrer">IPinfo</a></span>
+      <span>Tiện ích miễn phí từ <a href="https://cloudmini.net/" rel="noopener noreferrer">Cloudmini</a> · <a href="https://cloudmini.net/price/" rel="noopener noreferrer">VPS</a> · <a href="https://cloudmini.net/proxy/" rel="noopener noreferrer">Proxy</a></span>
+    </div>
+  </footer>
 </body>
 </html>

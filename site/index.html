@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10191b">
+  <meta name="theme-color" content="#102e24">
   <meta name="description" content="Xem địa chỉ IP công khai, vị trí, ISP, ASN và thông tin kết nối của bạn với Cloudmini MyIP.">
   <title>Kiểm tra IP công khai, ISP và vị trí | Cloudmini MyIP</title>
   <link rel="canonical" href="https://myip.cloudmini.net/">
@@ -25,57 +25,157 @@
   <script type="module" src="/dns-leak/dns.js"></script>
 </head>
 <body data-page="home">
-  <header class="site-bar"><div class="wrap nav">
-    <a class="brand" href="/" aria-label="Cloudmini MyIP"><img class="brand-mark" src="/favicon.svg" alt="" width="36" height="36"><span class="brand-wordmark">MyIP <span class="brand-product">Cloudmini</span></span></a>
-    <nav aria-label="Điều hướng"><a href="/" aria-current="page">IP của tôi</a><a href="/ip-lookup/">Tra cứu IP ↗</a></nav>
-  </div></header>
-  <main class="wrap">
-    <div class="intro"><h1>Thông tin kết nối</h1>
-      <p>Kiểm tra địa chỉ IP công khai, vị trí ước tính và nhà mạng của kết nối hiện tại.</p></div>
-    <section class="overview" aria-label="Tổng quan">
-      <article class="identity"><div class="radar-art" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
-        <div class="identity-content">
-          <div class="identity-label"><span>ĐỊA CHỈ IP CÔNG KHAI</span><span class="chip" id="version" hidden></span></div>
-          <div class="ip-row"><strong id="current-ip">Đang xác định…</strong><button id="copy" class="minor" disabled>Sao chép</button></div>
-          <p id="current-location" class="location" role="status">Đang đọc thông tin từ Cloudflare…</p>
-          <a class="inline-link" id="compare" href="/ip-lookup/">Đối chiếu vị trí theo nguồn <span aria-hidden="true">↗</span></a>
+  <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
+  <header class="site-header">
+    <div class="wrap nav-bar">
+      <a class="brand" href="/" aria-label="Cloudmini MyIP">
+        <img class="brand-mark" src="/favicon.svg" alt="" width="32" height="32">
+        <span class="brand-name">MyIP <span class="brand-org">Cloudmini</span></span>
+      </a>
+      <nav class="site-nav" aria-label="Điều hướng chính">
+        <a href="/" aria-current="page">IP của tôi</a>
+        <a href="/ip-lookup/">Tra cứu IP</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="hero-band" aria-labelledby="hero-title">
+      <div class="wrap hero-inner">
+        <h1 id="hero-title" class="hero-heading">Địa chỉ IP của bạn</h1>
+        <div class="ip-display">
+          <strong id="current-ip" class="ip-value" data-loading="true">Đang xác định…</strong>
+          <span class="ip-badge" id="version" hidden></span>
+          <button id="copy" class="btn-band" type="button" disabled>
+            <svg class="icon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="7" y="7" width="10" height="10" rx="2"/>
+              <path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/>
+            </svg>
+            <span class="btn-label">Sao chép</span>
+          </button>
+          <span id="copy-status" class="sr-only" role="status" aria-live="polite"></span>
         </div>
-      </article>
-      <article class="panel"><div class="eyebrow">TÍN HIỆU IP</div><h2>Phân loại kết nối</h2>
-        <dl id="signals" class="signals"></dl><p class="footnote" id="signal-note">Đang tải dữ liệu phân loại…</p>
-        <dl id="reputation" class="signals reputation" hidden></dl>
-      </article>
-    </section>
-    <form class="search" action="/ip-lookup/" method="get"><label for="query">Tra cứu IP khác</label><div class="search-row">
-      <input id="query" name="query" type="search" inputmode="text" autocomplete="off" spellcheck="false" required maxlength="45" placeholder="Ví dụ: 185.139.214.144 hoặc 2606:4700::1111">
-      <button class="primary">Tra cứu <span aria-hidden="true">→</span></button>
-    </div></form>
-    <section aria-labelledby="network-title"><div class="section-top"><h2 id="network-title">Chi tiết kết nối</h2><span>Dữ liệu từ Cloudflare và trình duyệt</span></div>
-      <dl class="facts" id="network"></dl>
-    </section>
-    <section class="panel diagnostics" aria-labelledby="diagnostics-title">
-      <div class="section-top"><h2 id="diagnostics-title">Kiểm tra WebRTC</h2><button class="minor" id="run-webrtc">Chạy kiểm tra</button></div>
-      <p class="footnote">Dùng máy chủ STUN của Google để kiểm tra xem việc gọi trực tiếp từ trình duyệt có lộ IP khác với IP hiển thị ở trên hay không.</p>
-      <p class="status" id="webrtc-status" role="status"></p>
-    </section>
-    <section class="panel diagnostics" id="dns-leak" aria-labelledby="dns-title">
-      <div class="section-top">
-        <h2 id="dns-title">DNS Leak Test</h2>
-        <button class="minor" id="run-dns" type="button">Chạy kiểm tra DNS</button>
-      </div>
-      <p class="footnote">Xem máy chủ DNS mà trình duyệt đang sử dụng và đối chiếu với nhà cung cấp DNS hoặc VPN bạn đã chọn. Phép đo sử dụng <a href="https://dnsleak.dev/">dnsleak.dev</a>.</p>
-      <p id="dns-status" class="status" role="status"></p>
-      <div id="dns-results" hidden>
-        <div class="table-shell" role="region" tabindex="0" aria-label="Máy chủ DNS phát hiện được">
-          <table>
-            <thead><tr><th scope="col">IP resolver</th><th scope="col">Nhà cung cấp</th><th scope="col">Vị trí ước tính</th></tr></thead>
-            <tbody id="dns-rows"></tbody>
-          </table>
+
+        <p id="current-location" class="hero-meta" role="status">Đang đọc thông tin kết nối…</p>
+        <p id="current-isp" class="hero-meta hero-isp">Đang đọc nhà mạng và ASN…</p>
+
+        <div id="me-error-actions" class="hero-error-actions" hidden>
+          <button id="retry-me" class="btn-band" type="button">Thử lại</button>
         </div>
-        <p class="footnote">Một nhà cung cấp có thể dùng nhiều IP resolver. Kết quả phản ánh trình duyệt trong lần đo này.</p>
+
+        <div class="hero-actions">
+          <a class="band-link" id="compare" href="/ip-lookup/">So sánh vị trí giữa các nguồn</a>
+        </div>
+
+        <form class="hero-search" id="search-form" action="/ip-lookup/" method="get">
+          <label class="hero-search-label" for="query">Tra cứu IP khác</label>
+          <div class="search-controls">
+            <input id="query" name="query" type="search" inputmode="text" autocomplete="off" spellcheck="false" required maxlength="64" placeholder="Nhập IPv4 hoặc IPv6, ví dụ 1.1.1.1">
+            <button class="btn-band-primary" type="submit">Tra cứu</button>
+          </div>
+          <p id="query-error" class="field-error" role="alert" hidden></p>
+        </form>
       </div>
     </section>
+
+    <div class="wrap">
+      <section class="page-section" aria-labelledby="signals-title">
+        <div class="section-head">
+          <h2 id="signals-title">Phân loại kết nối</h2>
+        </div>
+        <dl id="signals" class="signals-grid">
+          <div class="signal-item" data-state="loading">
+            <dt>Proxy</dt>
+            <dd data-state="loading"><svg class="icon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 6.2V10l2.5 1.5"/></svg><span>Đang kiểm tra…</span></dd>
+          </div>
+          <div class="signal-item" data-state="loading">
+            <dt>VPN</dt>
+            <dd data-state="loading"><svg class="icon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 6.2V10l2.5 1.5"/></svg><span>Đang kiểm tra…</span></dd>
+          </div>
+          <div class="signal-item" data-state="loading">
+            <dt>Tor</dt>
+            <dd data-state="loading"><svg class="icon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 6.2V10l2.5 1.5"/></svg><span>Đang kiểm tra…</span></dd>
+          </div>
+          <div class="signal-item" data-state="loading">
+            <dt>Trung tâm dữ liệu</dt>
+            <dd data-state="loading"><svg class="icon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 6.2V10l2.5 1.5"/></svg><span>Đang kiểm tra…</span></dd>
+          </div>
+        </dl>
+        <dl id="reputation" class="reputation-list" hidden></dl>
+        <p class="footnote" id="signal-note">Đang kiểm tra tín hiệu từ các nguồn…</p>
+      </section>
+
+      <section class="page-section" aria-labelledby="network-title">
+        <div class="section-head">
+          <h2 id="network-title">Chi tiết kết nối</h2>
+          <p class="section-note">Dữ liệu từ Cloudflare và trình duyệt</p>
+        </div>
+        <div class="detail-columns">
+          <div class="detail-group">
+            <h3>Mạng</h3>
+            <dl class="kv-list" id="network">
+              <div><dt>Quốc gia</dt><dd>Đang tải…</dd></div>
+              <div><dt>Khu vực</dt><dd>Đang tải…</dd></div>
+              <div><dt>ISP</dt><dd>Đang tải…</dd></div>
+              <div><dt>ASN</dt><dd>Đang tải…</dd></div>
+              <div><dt>Múi giờ theo IP</dt><dd>Đang tải…</dd></div>
+              <div><dt>Điểm kết nối Cloudflare</dt><dd>Đang tải…</dd></div>
+            </dl>
+          </div>
+          <div class="detail-group">
+            <h3>Trình duyệt</h3>
+            <dl class="kv-list" id="browser"></dl>
+          </div>
+        </div>
+      </section>
+
+      <section class="page-section" aria-labelledby="leak-title">
+        <div class="section-head">
+          <h2 id="leak-title">Kiểm tra rò rỉ</h2>
+        </div>
+        <div class="tools-stack">
+          <article class="tool-card" aria-labelledby="diagnostics-title">
+            <div class="tool-head">
+              <h3 id="diagnostics-title">Kiểm tra WebRTC</h3>
+              <button class="btn-secondary" id="run-webrtc" type="button">Chạy kiểm tra</button>
+            </div>
+            <p class="tool-desc">Dùng máy chủ STUN của Google để kiểm tra xem kết nối trực tiếp từ trình duyệt có lộ địa chỉ IP khác với IP công khai ở trên hay không.</p>
+            <p class="status" id="webrtc-status" role="status"></p>
+          </article>
+
+          <article class="tool-card" id="dns-leak" aria-labelledby="dns-title">
+            <div class="tool-head">
+              <h3 id="dns-title">DNS Leak Test</h3>
+              <button class="btn-secondary" id="run-dns" type="button">Chạy kiểm tra DNS</button>
+            </div>
+            <p class="tool-desc">Xem các máy chủ DNS mà trình duyệt đang dùng và đối chiếu với nhà cung cấp DNS hoặc VPN bạn đã chọn. Phép đo sử dụng <a href="https://dnsleak.dev/" rel="noopener noreferrer">dnsleak.dev</a>.</p>
+            <p id="dns-status" class="status" role="status"></p>
+            <div id="dns-results" hidden>
+              <div class="table-shell" role="region" tabindex="0" aria-label="Máy chủ DNS phát hiện được">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">IP resolver</th>
+                      <th scope="col">Nhà cung cấp</th>
+                      <th scope="col">Vị trí ước tính</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dns-rows"></tbody>
+                </table>
+              </div>
+              <p class="footnote">Một nhà cung cấp có thể dùng nhiều IP resolver. Kết quả phản ánh trình duyệt trong lần đo này.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
   </main>
-  <footer class="wrap site-footer"><span>Cloudmini MyIP · Dữ liệu IP từ <a href="https://www.ip2location.io/">IP2Location.io</a> và <a href="https://ipinfo.io/">IPinfo</a></span><span>Tiện ích miễn phí từ <a href="https://cloudmini.net/">Cloudmini</a> · <a href="https://cloudmini.net/price/">VPS</a> · <a href="https://cloudmini.net/proxy/">Proxy</a></span></footer>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>Cloudmini MyIP · Dữ liệu IP từ <a href="https://www.ip2location.io/" rel="noopener noreferrer">IP2Location.io</a> và <a href="https://ipinfo.io/" rel="noopener noreferrer">IPinfo</a></span>
+      <span>Tiện ích miễn phí từ <a href="https://cloudmini.net/" rel="noopener noreferrer">Cloudmini</a> · <a href="https://cloudmini.net/price/" rel="noopener noreferrer">VPS</a> · <a href="https://cloudmini.net/proxy/" rel="noopener noreferrer">Proxy</a></span>
+    </div>
+  </footer>
 </body>
 </html>
