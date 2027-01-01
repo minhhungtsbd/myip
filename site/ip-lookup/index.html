@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10191b">
+  <meta name="theme-color" content="#102e24">
   <meta name="description" content="Tra cứu IPv4 và IPv6, so sánh vị trí địa lý, ISP và ASN giữa nhiều nguồn dữ liệu.">
   <title>Tra cứu IP đa nguồn, vị trí và ISP | Cloudmini MyIP</title>
   <link rel="canonical" href="https://myip.cloudmini.net/ip-lookup/">
@@ -24,43 +24,135 @@
   <script type="module" src="/app.js"></script>
 </head>
 <body data-page="lookup">
-  <header class="site-bar"><div class="wrap nav">
-    <a class="brand" href="/" aria-label="Cloudmini MyIP"><img class="brand-mark" src="/favicon.svg" alt="" width="36" height="36"><span class="brand-wordmark">MyIP <span class="brand-product">Cloudmini</span></span></a>
-    <nav aria-label="Điều hướng"><a href="/">IP của tôi</a><a href="/ip-lookup/" aria-current="page">Tra cứu IP ↗</a></nav>
-  </div></header>
-  <main class="wrap">
-    <div class="intro"><h1>Tra cứu IP đa nguồn</h1>
-      <p>Đối chiếu vị trí, nhà mạng và ASN của cùng một địa chỉ IPv4 hoặc IPv6.</p></div>
-    <form class="search" action="/ip-lookup/" method="get"><label for="query">Địa chỉ IP</label><div class="search-row">
-      <input id="query" name="query" type="search" autocomplete="off" spellcheck="false" required maxlength="45" placeholder="Ví dụ: 185.139.214.144 hoặc 2606:4700::1111">
-      <button class="primary">Tra cứu <span aria-hidden="true">→</span></button>
-    </div><button class="text-button" id="use-my-ip" type="button">Dùng IP của tôi</button></form>
-    <p id="lookup-status" role="status" class="status"></p>
-    <div id="results" hidden>
-      <section class="panel details" aria-labelledby="result-ip">
-        <div class="eyebrow" id="result-version"></div><h2 class="result-ip" id="result-ip"></h2>
-        <dl id="details" class="facts"></dl>
-        <p class="footnote" id="detail-source"></p>
-        <div class="diagnostics">
-          <h2>Phân loại kết nối</h2>
-          <dl class="facts classification" id="signals"></dl>
-          <p class="footnote" id="signal-note"></p>
-          <dl class="signals reputation" id="reputation" hidden></dl>
+  <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
+  <header class="site-header">
+    <div class="wrap nav-bar">
+      <a class="brand" href="/" aria-label="Cloudmini MyIP">
+        <img class="brand-mark" src="/favicon.svg" alt="" width="32" height="32">
+        <span class="brand-name">MyIP <span class="brand-org">Cloudmini</span></span>
+      </a>
+      <nav class="site-nav" aria-label="Điều hướng chính">
+        <a href="/">IP của tôi</a>
+        <a href="/ip-lookup/" aria-current="page">Tra cứu IP</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="hero-band" aria-labelledby="lookup-heading">
+      <div class="wrap hero-inner">
+        <h1 id="lookup-heading" class="hero-title">Tra cứu IP đa nguồn</h1>
+        <p class="hero-lead">Đối chiếu vị trí địa lý, ISP, ASN và tín hiệu kết nối của cùng một địa chỉ IPv4 hoặc IPv6.</p>
+
+        <form class="lookup-search" id="search-form" action="/ip-lookup/" method="get">
+          <label class="hero-search-label" for="query">Địa chỉ IP</label>
+          <div class="search-controls">
+            <input id="query" name="query" type="search" inputmode="text" autocomplete="off" spellcheck="false" required maxlength="64" placeholder="Ví dụ: 1.1.1.1 hoặc 2606:4700:4700::1111">
+            <button class="btn-band-primary" type="submit">Tra cứu</button>
+          </div>
+          <p id="query-error" class="field-error" role="alert" hidden></p>
+          <div class="lookup-form-actions">
+            <button class="band-link-btn" id="use-my-ip" type="button">Dùng IP của tôi</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <p id="lookup-status" role="status" class="status-banner"></p>
+
+      <section id="lookup-empty" class="page-section lookup-empty" aria-labelledby="empty-title">
+        <h2 id="empty-title">So sánh dữ liệu từ nhiều nguồn cùng lúc</h2>
+        <p>Mỗi cơ sở dữ liệu địa lý cập nhật theo chu kỳ khác nhau nên cùng một địa chỉ IP có thể hiện khác thành phố hoặc quốc gia. Nhập một địa chỉ IP ở trên để xem mức độ đồng thuận giữa các nguồn, ASN, nhà mạng và tín hiệu Proxy, VPN, Tor.</p>
+        <div class="sample-group">
+          <span class="sample-label">Thử nhanh với IP mẫu:</span>
+          <div class="sample-links">
+            <a class="sample-ip mono" href="/ip-lookup/?query=1.1.1.1">1.1.1.1</a>
+            <a class="sample-ip mono" href="/ip-lookup/?query=2606%3A4700%3A4700%3A%3A1111">2606:4700:4700::1111</a>
+          </div>
         </div>
       </section>
-      <section class="panel map-panel" id="map-panel" hidden>
-        <div class="section-top"><h2>Bản đồ vị trí ước tính</h2><button id="show-map" class="minor" type="button">Hiển thị bản đồ</button></div>
-        <p class="footnote" id="coordinates"></p><div id="map"></div>
-      </section>
-      <section aria-labelledby="sources-title" class="source-section">
-        <div class="section-top"><h2 id="sources-title">Đối chiếu nguồn dữ liệu</h2><span id="sources-count"></span></div>
-        <p class="footnote">Các nguồn có thể trả về vị trí khác nhau do cách xác định và thời điểm cập nhật dữ liệu.</p>
-        <div class="table-shell" tabindex="0" role="region" aria-label="Bảng đối chiếu nguồn dữ liệu"><table>
-          <thead><tr><th scope="col">Nguồn</th><th scope="col">Vị trí</th><th scope="col">ISP/Organization</th></tr></thead><tbody id="sources"></tbody>
-        </table></div>
-      </section>
+
+      <div id="results" hidden>
+        <section class="page-section result-summary" aria-labelledby="result-ip">
+          <div class="result-ip-row">
+            <h2 class="result-ip mono" id="result-ip"></h2>
+            <span class="ip-badge ip-badge-light" id="result-version"></span>
+            <button id="result-copy" class="btn-secondary" type="button">
+              <svg class="icon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="7" y="7" width="10" height="10" rx="2"/>
+                <path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/>
+              </svg>
+              <span class="btn-label">Sao chép</span>
+            </button>
+            <span id="result-copy-status" class="sr-only" role="status" aria-live="polite"></span>
+          </div>
+          <p id="result-location" class="result-meta"></p>
+          <p id="result-isp" class="result-meta result-isp"></p>
+          <p id="result-consensus" class="consensus-banner"></p>
+        </section>
+
+        <section class="page-section" id="result-details" aria-label="Chi tiết và phân loại kết nối">
+          <div class="lookup-two-col">
+            <div class="lookup-col">
+              <div class="section-head">
+                <h2>Chi tiết địa chỉ</h2>
+              </div>
+              <dl id="details" class="kv-list"></dl>
+              <p class="footnote" id="detail-source"></p>
+            </div>
+
+            <div class="lookup-col">
+              <div class="section-head">
+                <h2>Phân loại kết nối</h2>
+              </div>
+              <dl id="signals" class="signals-grid signals-compact"></dl>
+              <dl id="reputation" class="reputation-list" hidden></dl>
+              <p class="footnote" id="signal-note"></p>
+            </div>
+          </div>
+        </section>
+
+        <section class="page-section" aria-labelledby="sources-title">
+          <div class="section-head">
+            <h2 id="sources-title">Đối chiếu nguồn dữ liệu</h2>
+            <span class="section-note" id="sources-count"></span>
+          </div>
+          <p class="section-desc">Các nguồn có thể trả về vị trí khác nhau do cách xác định và thời điểm cập nhật dữ liệu.</p>
+          <div class="table-shell" tabindex="0" role="region" aria-label="Bảng đối chiếu nguồn dữ liệu">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Nguồn</th>
+                  <th scope="col">Vị trí</th>
+                  <th scope="col">ISP / Tổ chức</th>
+                  <th scope="col">ASN</th>
+                </tr>
+              </thead>
+              <tbody id="sources"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="page-section" id="map-panel" aria-labelledby="map-title" hidden>
+          <article class="tool-card">
+            <div class="tool-head">
+              <h2 id="map-title">Bản đồ vị trí ước tính</h2>
+              <button id="show-map" class="btn-secondary" type="button">Hiển thị bản đồ</button>
+            </div>
+            <p class="tool-desc" id="coordinates"></p>
+            <div id="map"></div>
+          </article>
+        </section>
+      </div>
     </div>
   </main>
-  <footer class="wrap site-footer"><span>Cloudmini MyIP · Dữ liệu IP từ <a href="https://www.ip2location.io/">IP2Location.io</a> và <a href="https://ipinfo.io/">IPinfo</a></span><span>Tiện ích miễn phí từ <a href="https://cloudmini.net/">Cloudmini</a> · <a href="https://cloudmini.net/price/">VPS</a> · <a href="https://cloudmini.net/proxy/">Proxy</a></span></footer>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>Cloudmini MyIP · Dữ liệu IP từ <a href="https://www.ip2location.io/" rel="noopener noreferrer">IP2Location.io</a> và <a href="https://ipinfo.io/" rel="noopener noreferrer">IPinfo</a></span>
+      <span>Tiện ích miễn phí từ <a href="https://cloudmini.net/" rel="noopener noreferrer">Cloudmini</a> · <a href="https://cloudmini.net/price/" rel="noopener noreferrer">VPS</a> · <a href="https://cloudmini.net/proxy/" rel="noopener noreferrer">Proxy</a></span>
+    </div>
+  </footer>
 </body>
 </html>

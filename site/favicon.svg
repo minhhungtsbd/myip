@@ -1,9 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="16" fill="#83edbd"/>
-  <g fill="none" stroke="#102e24" stroke-width="3.5">
-    <circle cx="32" cy="32" r="18"/>
-    <ellipse cx="32" cy="32" rx="8" ry="18"/>
-    <path d="M14 32h36"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <mask id="cut">
+    <rect width="64" height="64" fill="#ffffff"/>
+    <circle cx="48" cy="16" r="12" fill="#000000"/>
+  </mask>
+  <rect width="64" height="64" rx="15" fill="#83edbd"/>
+  <g mask="url(#cut)" fill="none" stroke="#0c2a20">
+    <circle cx="30" cy="34" r="20" stroke-width="5.5"/>
+    <ellipse cx="30" cy="34" rx="9" ry="20" stroke-width="4"/>
+    <path d="M10 34h40" stroke-width="4"/>
   </g>
-  <circle cx="45" cy="20" r="7" fill="#102e24" stroke="#83edbd" stroke-width="3"/>
+  <circle cx="48" cy="16" r="7.5" fill="#0c2a20"/>
 </svg>
