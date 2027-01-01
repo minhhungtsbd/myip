@@ -123,6 +123,20 @@ Hình dạng API: `/api/me` trả `ip, version, country (mã 2 chữ), city, reg
 6. Không có lỗi console và không vi phạm CSP.
 7. Hoạt động đúng khi: `/api/me` lỗi, `/api/lookup` trả 400, 429 hoặc 503, mọi nguồn đều không có kết quả.
 
+## Bổ sung: nâng cấp trang chủ
+
+Phần này thay cho bố cục trang chủ ở mục 3.1.
+
+- Dải đầu trang chia hai cột: IP, vị trí và ô tra cứu bên trái, khung "Đánh giá IP" bên phải. Dưới 900 px thì xếp dọc.
+- Khung đánh giá đưa ra một kết luận kèm lý do, không tự tính điểm phần trăm. Chỉ hiện điểm do AbuseIPDB và Scamalytics trả về.
+  - Rủi ro cao: đa số nguồn phát hiện Tor, hoặc có điểm trên 75.
+  - Cần chú ý: có nguồn phát hiện Proxy, VPN hoặc Tor, có điểm trên 25, hoặc từ một nửa số nguồn trở xuống cho là trung tâm dữ liệu.
+  - IP máy chủ: đa số nguồn xác định là trung tâm dữ liệu và không có dấu hiệu nào ở trên. Dùng màu trung tính vì đây là trường hợp bình thường của khách dùng VPS.
+  - Sạch: không có dấu hiệu nào ở trên, với ít nhất hai loại tín hiệu và hai nguồn có dữ liệu.
+  - Chưa đủ dữ liệu: các trường hợp còn lại.
+- Quy tắc nằm ở hàm `assessIp` trong `site/app.js` và được giải thích cho người dùng ở mục "Cách đánh giá". Khi đổi ngưỡng phải sửa cả hai nơi.
+- Chi tiết kết nối là hai cột có biểu tượng. WebRTC và DNS là hai dòng trong cột "Trình duyệt" và chỉ chạy khi người dùng bấm, vì có gửi dữ liệu tới Google và dnsleak.dev.
+
 ## 7. Lộ trình sau (không làm trong đợt này)
 
 1. **Đo lường.** CSP đang chặn script Cloudflare Web Analytics, nên số liệu truy cập không được ghi. Chủ trang cần chọn cho phép script trong CSP hoặc tắt tính năng này.

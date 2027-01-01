@@ -41,31 +41,68 @@
 
   <main id="main-content">
     <section class="hero-band" aria-labelledby="hero-title">
-      <div class="wrap hero-inner">
-        <h1 id="hero-title" class="hero-heading">Địa chỉ IP của bạn</h1>
-        <div class="ip-display">
-          <strong id="current-ip" class="ip-value" data-loading="true">Đang xác định…</strong>
-          <span class="ip-badge" id="version" hidden></span>
-          <button id="copy" class="btn-band" type="button" disabled>
-            <svg class="icon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="7" y="7" width="10" height="10" rx="2"/>
-              <path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/>
-            </svg>
-            <span class="btn-label">Sao chép</span>
-          </button>
-          <span id="copy-status" class="sr-only" role="status" aria-live="polite"></span>
+      <div class="wrap hero-grid">
+        <div class="hero-identity">
+          <h1 id="hero-title" class="hero-heading">Địa chỉ IP của bạn</h1>
+          <div class="ip-display">
+            <strong id="current-ip" class="ip-value" data-loading="true">Đang xác định…</strong>
+            <span class="ip-badge" id="version" hidden></span>
+            <button id="copy" class="btn-band" type="button" disabled>
+              <svg class="icon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="7" y="7" width="10" height="10" rx="2"/>
+                <path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/>
+              </svg>
+              <span class="btn-label">Sao chép</span>
+            </button>
+            <span id="copy-status" class="sr-only" role="status" aria-live="polite"></span>
+          </div>
+
+          <p id="current-location" class="hero-meta" role="status">Đang đọc thông tin kết nối…</p>
+          <p id="current-isp" class="hero-meta hero-isp">Đang đọc nhà mạng và ASN…</p>
+
+          <div id="me-error-actions" class="hero-error-actions" hidden>
+            <button id="retry-me" class="btn-band" type="button">Thử lại</button>
+          </div>
+
+          <div class="hero-actions">
+            <a class="band-link" id="compare" href="/ip-lookup/">So sánh vị trí giữa các nguồn</a>
+          </div>
         </div>
 
-        <p id="current-location" class="hero-meta" role="status">Đang đọc thông tin kết nối…</p>
-        <p id="current-isp" class="hero-meta hero-isp">Đang đọc nhà mạng và ASN…</p>
-
-        <div id="me-error-actions" class="hero-error-actions" hidden>
-          <button id="retry-me" class="btn-band" type="button">Thử lại</button>
-        </div>
-
-        <div class="hero-actions">
-          <a class="band-link" id="compare" href="/ip-lookup/">So sánh vị trí giữa các nguồn</a>
-        </div>
+        <section class="assessment" aria-labelledby="assessment-title">
+          <h2 id="assessment-title">Đánh giá IP</h2>
+          <div id="assessment" data-level="loading" role="status">
+            <p class="verdict">Đang đánh giá…</p>
+            <p class="verdict-reason">Đang hỏi các nguồn dữ liệu về IP này.</p>
+          </div>
+          <dl id="signals" class="signals-grid signals-compact">
+            <div class="signal-item" data-state="loading">
+              <dt>Proxy</dt>
+              <dd data-state="loading"><svg class="icon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 6.2V10l2.5 1.5"/></svg><span>Đang kiểm tra…</span></dd>
+            </div>
+            <div class="signal-item" data-state="loading">
+              <dt>VPN</dt>
+              <dd data-state="loading"><svg class="icon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 6.2V10l2.5 1.5"/></svg><span>Đang kiểm tra…</span></dd>
+            </div>
+            <div class="signal-item" data-state="loading">
+              <dt>Tor</dt>
+              <dd data-state="loading"><svg class="icon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 6.2V10l2.5 1.5"/></svg><span>Đang kiểm tra…</span></dd>
+            </div>
+            <div class="signal-item" data-state="loading">
+              <dt>Trung tâm dữ liệu</dt>
+              <dd data-state="loading"><svg class="icon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 6.2V10l2.5 1.5"/></svg><span>Đang kiểm tra…</span></dd>
+            </div>
+          </dl>
+          <dl id="reputation" class="reputation-list" hidden></dl>
+          <details class="method">
+            <summary>Cách đánh giá</summary>
+            <p><strong>Rủi ro cao:</strong> đa số nguồn phát hiện Tor, hoặc có điểm rủi ro trên 75.</p>
+            <p><strong>Cần chú ý:</strong> có nguồn phát hiện Proxy, VPN hoặc Tor, có điểm rủi ro trên 25, hoặc một phần nhỏ nguồn cho là trung tâm dữ liệu.</p>
+            <p><strong>IP máy chủ:</strong> đa số nguồn xác định IP thuộc trung tâm dữ liệu và không có dấu hiệu nào ở trên. Đây không phải lỗi, nhưng một số trang web có thể hạn chế loại IP này.</p>
+            <p><strong>Sạch:</strong> đủ dữ liệu và không có dấu hiệu nào ở trên. Điểm càng cao thì rủi ro càng lớn.</p>
+            <p id="signal-note">Đang kiểm tra tín hiệu từ các nguồn…</p>
+          </details>
+        </section>
 
         <form class="hero-search" id="search-form" action="/ip-lookup/" method="get">
           <label class="hero-search-label" for="query">Tra cứu IP khác</label>
@@ -79,32 +116,6 @@
     </section>
 
     <div class="wrap">
-      <section class="page-section" aria-labelledby="signals-title">
-        <div class="section-head">
-          <h2 id="signals-title">Phân loại kết nối</h2>
-        </div>
-        <dl id="signals" class="signals-grid">
-          <div class="signal-item" data-state="loading">
-            <dt>Proxy</dt>
-            <dd data-state="loading"><svg class="icon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 6.2V10l2.5 1.5"/></svg><span>Đang kiểm tra…</span></dd>
-          </div>
-          <div class="signal-item" data-state="loading">
-            <dt>VPN</dt>
-            <dd data-state="loading"><svg class="icon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 6.2V10l2.5 1.5"/></svg><span>Đang kiểm tra…</span></dd>
-          </div>
-          <div class="signal-item" data-state="loading">
-            <dt>Tor</dt>
-            <dd data-state="loading"><svg class="icon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 6.2V10l2.5 1.5"/></svg><span>Đang kiểm tra…</span></dd>
-          </div>
-          <div class="signal-item" data-state="loading">
-            <dt>Trung tâm dữ liệu</dt>
-            <dd data-state="loading"><svg class="icon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 6.2V10l2.5 1.5"/></svg><span>Đang kiểm tra…</span></dd>
-          </div>
-        </dl>
-        <dl id="reputation" class="reputation-list" hidden></dl>
-        <p class="footnote" id="signal-note">Đang kiểm tra tín hiệu từ các nguồn…</p>
-      </section>
-
       <section class="page-section" aria-labelledby="network-title">
         <div class="section-head">
           <h2 id="network-title">Chi tiết kết nối</h2>
@@ -113,60 +124,53 @@
         <div class="detail-columns">
           <div class="detail-group">
             <h3>Mạng</h3>
-            <dl class="kv-list" id="network">
-              <div><dt>Quốc gia</dt><dd>Đang tải…</dd></div>
-              <div><dt>Khu vực</dt><dd>Đang tải…</dd></div>
+            <dl class="info-list" id="network">
               <div><dt>ISP</dt><dd>Đang tải…</dd></div>
               <div><dt>ASN</dt><dd>Đang tải…</dd></div>
+              <div><dt>Mã bưu chính</dt><dd>Đang tải…</dd></div>
+              <div><dt>Tọa độ</dt><dd>Đang tải…</dd></div>
               <div><dt>Múi giờ theo IP</dt><dd>Đang tải…</dd></div>
-              <div><dt>Điểm kết nối Cloudflare</dt><dd>Đang tải…</dd></div>
+              <div><dt>Điểm Cloudflare</dt><dd>Đang tải…</dd></div>
             </dl>
           </div>
           <div class="detail-group">
             <h3>Trình duyệt</h3>
-            <dl class="kv-list" id="browser"></dl>
+            <dl class="info-list" id="browser"></dl>
+            <dl class="info-list" aria-label="Kiểm tra rò rỉ">
+              <div>
+                <dt><svg class="icon" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="9.5" height="8" rx="1.5"/><path d="m12.5 9 4.5-2.5v7L12.5 11"/></svg>WebRTC</dt>
+                <dd class="with-action">
+                  <span id="webrtc-status" class="status" role="status">Chưa kiểm tra</span>
+                  <button class="btn-secondary" id="run-webrtc" type="button" aria-label="Kiểm tra WebRTC">Kiểm tra</button>
+                </dd>
+              </div>
+              <div id="dns-leak">
+                <dt><svg class="icon" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="13" height="5" rx="1.2"/><rect x="3.5" y="11" width="13" height="5" rx="1.2"/><path d="M6.5 6.5h.01M6.5 13.5h.01"/></svg>DNS</dt>
+                <dd class="with-action">
+                  <span id="dns-status" class="status" role="status">Chưa kiểm tra</span>
+                  <button class="btn-secondary" id="run-dns" type="button" aria-label="Kiểm tra DNS">Kiểm tra</button>
+                </dd>
+              </div>
+            </dl>
           </div>
         </div>
-      </section>
-
-      <section class="page-section" aria-labelledby="leak-title">
-        <div class="section-head">
-          <h2 id="leak-title">Kiểm tra rò rỉ</h2>
+        <div id="dns-results" class="dns-results" hidden>
+          <h3>Máy chủ DNS phát hiện được</h3>
+          <div class="table-shell" role="region" tabindex="0" aria-label="Máy chủ DNS phát hiện được">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">IP resolver</th>
+                  <th scope="col">Nhà cung cấp</th>
+                  <th scope="col">Vị trí ước tính</th>
+                </tr>
+              </thead>
+              <tbody id="dns-rows"></tbody>
+            </table>
+          </div>
+          <p class="footnote">Hãy đối chiếu với nhà cung cấp DNS hoặc VPN bạn đã chọn. Một nhà cung cấp có thể dùng nhiều IP resolver.</p>
         </div>
-        <div class="tools-stack">
-          <article class="tool-card" aria-labelledby="diagnostics-title">
-            <div class="tool-head">
-              <h3 id="diagnostics-title">Kiểm tra WebRTC</h3>
-              <button class="btn-secondary" id="run-webrtc" type="button">Chạy kiểm tra</button>
-            </div>
-            <p class="tool-desc">Dùng máy chủ STUN của Google để kiểm tra xem kết nối trực tiếp từ trình duyệt có lộ địa chỉ IP khác với IP công khai ở trên hay không.</p>
-            <p class="status" id="webrtc-status" role="status"></p>
-          </article>
-
-          <article class="tool-card" id="dns-leak" aria-labelledby="dns-title">
-            <div class="tool-head">
-              <h3 id="dns-title">DNS Leak Test</h3>
-              <button class="btn-secondary" id="run-dns" type="button">Chạy kiểm tra DNS</button>
-            </div>
-            <p class="tool-desc">Xem các máy chủ DNS mà trình duyệt đang dùng và đối chiếu với nhà cung cấp DNS hoặc VPN bạn đã chọn. Phép đo sử dụng <a href="https://dnsleak.dev/" rel="noopener noreferrer">dnsleak.dev</a>.</p>
-            <p id="dns-status" class="status" role="status"></p>
-            <div id="dns-results" hidden>
-              <div class="table-shell" role="region" tabindex="0" aria-label="Máy chủ DNS phát hiện được">
-                <table>
-                  <thead>
-                    <tr>
-                      <th scope="col">IP resolver</th>
-                      <th scope="col">Nhà cung cấp</th>
-                      <th scope="col">Vị trí ước tính</th>
-                    </tr>
-                  </thead>
-                  <tbody id="dns-rows"></tbody>
-                </table>
-              </div>
-              <p class="footnote">Một nhà cung cấp có thể dùng nhiều IP resolver. Kết quả phản ánh trình duyệt trong lần đo này.</p>
-            </div>
-          </article>
-        </div>
+        <p class="footnote">WebRTC và DNS chỉ được kiểm tra khi bạn bấm. Phép đo WebRTC dùng máy chủ STUN của Google, phép đo DNS dùng <a href="https://dnsleak.dev/" rel="noopener noreferrer">dnsleak.dev</a>.</p>
       </section>
     </div>
   </main>
